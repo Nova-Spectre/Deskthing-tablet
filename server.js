@@ -13,9 +13,13 @@ let isInitialized = false;
 // Initialize YouTube Music
 async function initYTMusic() {
   if (!isInitialized) {
-    await ytmusic.initialize();
-    isInitialized = true;
-    console.log('✅ YouTube Music initialized');
+    try {
+      await ytmusic.initialize();
+      isInitialized = true;
+      console.log('✅ YouTube Music initialized');
+    } catch (error) {
+      console.error('❌ YTMusic init failed:', error.message);
+    }
   }
 }
 
@@ -58,7 +62,7 @@ app.get('/', (req, res) => {
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.9);
+            background: rgba(0,0,0,0.95);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -66,27 +70,60 @@ app.get('/', (req, res) => {
             z-index: 9999;
         }
         
-        .spinner {
-            width: 80px;
-            height: 80px;
-            border: 8px solid rgba(255,255,255,0.1);
-            border-top-color: #fff;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
+        .animation-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin-bottom: 30px;
         }
         
-        @keyframes spin {
-            to { transform: rotate(360deg); }
+        .wave {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 4px solid rgba(255,255,255,0.3);
+            animation: pulse 2s ease-out infinite;
+        }
+        
+        .wave:nth-child(2) { animation-delay: 0.3s; }
+        .wave:nth-child(3) { animation-delay: 0.6s; }
+        
+        @keyframes pulse {
+            0% { transform: scale(0.5); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
         }
         
         .loading-text {
-            margin-top: 20px;
-            font-size: 18px;
-            opacity: 0.8;
+            font-size: 24px;
+            font-weight: 500;
+            margin-bottom: 10px;
         }
         
-        .container { max-width: 1400px; margin: 0 auto; opacity: 0; }
-        .container.loaded { animation: fadeIn 0.5s ease forwards; }
+        .loading-subtext {
+            font-size: 14px;
+            opacity: 0.7;
+            margin-bottom: 20px;
+        }
+        
+        .tip-text {
+            font-size: 16px;
+            padding: 15px 30px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 25px;
+            max-width: 90%;
+            text-align: center;
+        }
+        
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            opacity: 0;
+        }
+        
+        .container.loaded { 
+            animation: fadeIn 0.5s ease forwards; 
+        }
         
         @keyframes fadeIn {
             to { opacity: 1; }
@@ -97,6 +134,8 @@ app.get('/', (req, res) => {
             justify-content: space-between;
             align-items: center;
             margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
         }
         
         .theme-selector {
@@ -114,7 +153,10 @@ app.get('/', (req, res) => {
         }
         
         .theme-btn:active { transform: scale(0.9); }
-        .theme-btn.active { border-width: 4px; box-shadow: 0 0 20px rgba(255,255,255,0.5); }
+        .theme-btn.active { 
+            border-width: 4px; 
+            box-shadow: 0 0 20px rgba(255,255,255,0.5); 
+        }
         
         .theme-1 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
         .theme-2 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
@@ -262,11 +304,14 @@ app.get('/', (req, res) => {
 </head>
 <body>
     <div class="loading-screen" id="loadingScreen">
-        <div class="spinner"></div>
-        <div class="loading-text">Waking up dashboard...</div>
-        <div class="loading-text" style="font-size: 14px; margin-top: 10px; opacity: 0.6;">
-            (First load takes 50-60 seconds on Render free tier)
+        <div class="animation-container">
+            <div class="wave"></div>
+            <div class="wave"></div>
+            <div class="wave"></div>
         </div>
+        <div class="loading-text">☕ Waking up your dashboard...</div>
+        <div class="loading-subtext">First load takes ~50 seconds on free tier</div>
+        <div class="tip-text">💡 Tip: Keep the tab open to avoid cold starts</div>
     </div>
 
     <div class="container" id="mainContainer">
@@ -318,16 +363,16 @@ app.get('/', (req, res) => {
                 
                 <h3 style="margin: 20px 0 10px 0; font-size: 18px;">Colors</h3>
                 <div class="color-picker-container">
-                    <div class="color-btn" style="background: #FF0000;" onclick="setColor('#FF0000')"></div>
-                    <div class="color-btn" style="background: #00FF00;" onclick="setColor('#00FF00')"></div>
-                    <div class="color-btn" style="background: #0000FF;" onclick="setColor('#0000FF')"></div>
-                    <div class="color-btn" style="background: #FFFF00;" onclick="setColor('#FFFF00')"></div>
-                    <div class="color-btn" style="background: #FF00FF;" onclick="setColor('#FF00FF')"></div>
-                    <div class="color-btn" style="background: #00FFFF;" onclick="setColor('#00FFFF')"></div>
-                    <div class="color-btn" style="background: #FFA500;" onclick="setColor('#FFA500')"></div>
-                    <div class="color-btn" style="background: #800080;" onclick="setColor('#800080')"></div>
-                    <div class="color-btn" style="background: #FFC0CB;" onclick="setColor('#FFC0CB')"></div>
-                    <div class="color-btn" style="background: #FFFFFF; border-color: #666;" onclick="setColor('#FFFFFF')"></div>
+                    <div class="color-btn" style="background: #FF0000;" onclick="setColor('red')"></div>
+                    <div class="color-btn" style="background: #00FF00;" onclick="setColor('green')"></div>
+                    <div class="color-btn" style="background: #0000FF;" onclick="setColor('blue')"></div>
+                    <div class="color-btn" style="background: #FFFF00;" onclick="setColor('yellow')"></div>
+                    <div class="color-btn" style="background: #FF00FF;" onclick="setColor('magenta')"></div>
+                    <div class="color-btn" style="background: #00FFFF;" onclick="setColor('cyan')"></div>
+                    <div class="color-btn" style="background: #FFA500;" onclick="setColor('orange')"></div>
+                    <div class="color-btn" style="background: #800080;" onclick="setColor('purple')"></div>
+                    <div class="color-btn" style="background: #FFC0CB;" onclick="setColor('pink')"></div>
+                    <div class="color-btn" style="background: #FFFFFF; border-color: #666;" onclick="setColor('white')"></div>
                 </div>
                 
                 <h3 style="margin: 20px 0 10px 0; font-size: 18px;">Brightness</h3>
@@ -338,13 +383,11 @@ app.get('/', (req, res) => {
     </div>
     
     <script>
-        // Hide loading screen after delay
         setTimeout(() => {
             document.getElementById('loadingScreen').style.display = 'none';
             document.getElementById('mainContainer').classList.add('loaded');
         }, 1000);
         
-        // Clock
         function updateClock() {
             const now = new Date();
             const options = { timeZone: 'Asia/Kolkata', hour12: false };
@@ -360,7 +403,6 @@ app.get('/', (req, res) => {
         setInterval(updateClock, 1000);
         updateClock();
         
-        // Theme Changer
         function changeTheme(num) {
             document.body.style.background = \`var(--theme-bg-\${num})\`;
             document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
@@ -368,11 +410,9 @@ app.get('/', (req, res) => {
             localStorage.setItem('theme', num);
         }
         
-        // Load saved theme
         const savedTheme = localStorage.getItem('theme') || 1;
         changeTheme(savedTheme);
         
-        // YouTube Music
         let currentVideoId = null;
         
         async function searchMusic() {
@@ -406,26 +446,82 @@ app.get('/', (req, res) => {
                 return;
             }
             
-            // Open YouTube Music in new window/tab
             if (action === 'play' && currentVideoId) {
                 window.open(\`https://music.youtube.com/watch?v=\${currentVideoId}\`, '_blank');
             }
         }
         
-        // Smart Lights Control (Direct from Tablet to Alexa device)
         function sendLightCommand(command) {
-            // This will be handled by local network communication
             fetch(\`/api/lights/\${command}\`, {
                 method: 'POST'
             }).then(response => response.json())
               .then(data => {
-                  // Visual feedback
                   event.target.style.background = 'rgba(0,255,0,0.4)';
                   setTimeout(() => event.target.style.background = '', 300);
-              })
-              .catch(err => console.error('Light control error:', err));
+              });
         }
         
         function setColor(color) {
             fetch('/api/lights/color', {
-                method: 'PO
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ color })
+            }).then(() => {
+                event.target.style.transform = 'scale(0.9)';
+                setTimeout(() => event.target.style.transform = '', 200);
+            });
+        }
+        
+        function setBrightness(value) {
+            fetch('/api/lights/brightness', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ brightness: parseInt(value) })
+            });
+        }
+    </script>
+</body>
+</html>
+  `);
+});
+
+// YouTube Music API
+app.post('/api/music/search', async (req, res) => {
+  try {
+    await initYTMusic();
+    const { query } = req.body;
+    const results = await ytmusic.searchSongs(query);
+    res.json({ results: results.slice(0, 5) });
+  } catch (error) {
+    res.json({ error: error.message, results: [] });
+  }
+});
+
+// Lights API
+app.post('/api/lights/:action', (req, res) => {
+  const { action } = req.params;
+  console.log(`Light action: ${action}`);
+  res.json({ success: true, action });
+});
+
+app.post('/api/lights/color', (req, res) => {
+  const { color } = req.body;
+  console.log(`Light color: ${color}`);
+  res.json({ success: true, color });
+});
+
+app.post('/api/lights/brightness', (req, res) => {
+  const { brightness } = req.body;
+  console.log(`Light brightness: ${brightness}`);
+  res.json({ success: true, brightness });
+});
+
+// Health check
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', initialized: isInitialized });
+});
+
+app.listen(PORT, '0.0.0.0', async () => {
+  console.log(`✅ Server running on port ${PORT}`);
+  await initYTMusic();
+});
